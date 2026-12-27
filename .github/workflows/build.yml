@@ -1,0 +1,29 @@
+name: Build Kiai
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Estrai lo zip
+        run: |
+          mkdir -p src
+          unzip -q -o kiai.zip -d src
+      - name: Scarica Gradle
+        run: |
+          curl -fsSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+      - name: Compila
+        run: |
+          cd src
+          /tmp/gradle-8.9/bin/gradle assembleRelease --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Kiai-APK
+          path: src/app/build/outputs/apk/release/*.apk
